@@ -1,0 +1,265 @@
+Chapter 2 SQL Statements
+
+SELECT * 
+FROM author
+
+SELECT * 
+FROM book
+
+SELECT title, type
+FROM book
+
+SELECT title, type
+FROM book
+WHERE type = 'computer'
+
+SELECT * 
+FROM publisher
+
+SELECT name, title
+FROM publisher JOIN book USING(pub_id) 
+
+
+-------
+
+CREATE TABLE employee
+(
+  employee_id	numeric(9)	primary key,
+  lastname	varchar(40)	not null,
+  firstname	varchar(40)	not null,
+  dept_code	varchar(3)	null,
+  salary	numeric(8,2)	null,
+  hire_date	date		not null
+);
+
+SELECT *
+FROM employee;
+
+
+INSERT INTO employee 
+  (employee_id, lastname, firstname, dept_code, salary, hire_date)
+VALUES
+  (1, 'Smith', 'John', 123, 90000, '2016-11-15');
+  
+  
+INSERT INTO employee 
+  (employee_id, lastname, firstname, dept_code, salary, hire_date)
+VALUES
+  (2, 'Perry', 'Steve', 123, 80000, '2017-01-22');
+  
+INSERT INTO employee 
+  (employee_id, lastname, firstname, dept_code, salary, hire_date)
+VALUES
+  (3, 'Jones', 'Jones', 234, 80000, '2017-01-22');
+  
+
+SELECT lastname, firstname, dept_code, salary, hire_date
+FROM employee
+ORDER BY lastname;
+
+
+UPDATE employee
+  SET salary = 95000
+WHERE employee_id = 1;
+
+
+SELECT lastname, firstname, dept_code, salary, hire_date
+FROM employee
+ORDER BY lastname;
+
+
+CREATE TABLE department
+(
+  dept_code	numeric(3)	primary key,
+  dept_name	varchar(40)	not null
+);
+
+INSERT INTO department 
+  (dept_code, dept_name)
+VALUES
+  (123, 'Payroll');
+  
+  
+INSERT INTO department 
+  (dept_code, dept_name)
+VALUES
+  (234, 'Accounting');
+  
+  
+SELECT *
+FROM department;
+
+
+SELECT dept_name, lastname, firstname 
+FROM department JOIN employee USING(dept_code)
+ORDER BY dept_name, lastname, firstname;
+  
+
+DELETE FROM employee
+WHERE employee_id = 2;
+
+SELECT *
+FROM employee;
+
+
+DROP TABLE employee;
+
+SELECT *
+FROM employee;
+
+
+
+-------
+
+
+CREATE TABLE Syntax (simplified):
+
+	CREATE TABLE table_name
+	(
+	   column-1   datatype/size   constraint,
+	   column-2   datatype/size   constraint,
+	   ...
+	   column-1   datatype/size   constraint
+	)
+
+
+CREATE TABLE employee
+(
+  employee_id	numeric(9)	primary key,
+  lastname	varchar(40)	not null,
+  firstname	varchar(40)	not null,
+  dept_code	varchar(3)	null,
+  salary	numeric(8,2)	null,
+  hire_date	date		not null
+)
+
+
+DROP TABLE employee;
+
+
+CREATE TABLE bookauthor
+(
+  author_id numeric(11) not null,
+  isbn varchar(13) not null,
+  author_order numeric(11) not null,
+  royaltyshare numeric(5,2),
+  PRIMARY KEY (author_id, isbn)
+)
+
+
+
+
+CREATE INDEX Syntax:
+
+	CREATE [UNIQUE] INDEX index-name
+		ON table-name   (column-name [,column-name...] );
+
+
+CREATE UNIQUE INDEX author_ssn_idx
+  ON author (ssn)
+
+
+CREATE  INDEX author_name_idx
+  ON author (lastname, firstname)
+
+
+DROP INDEX author_ssn_idx ON author
+
+
+DROP INDEX author_name_idx ON author
+
+
+
+
+ALTER TABLE Command Syntax:
+
+	ALTER TABLE tablename
+   		ADD | MODIFY | DROP COLUMN | column_name (definition)
+
+
+ALTER TABLE employee
+  MODIFY lastname varchar(80);
+	
+	
+ALTER TABLE employee
+  ADD phone numeric(10);
+	
+
+ALTER TABLE author
+  DROP COLUMN (phone);
+
+
+----
+
+INSERT Syntax
+
+	INSERT INTO table_name
+		[ (column_1, column_2, etc.) ]
+	VALUES
+		(constant_1, constant_2, etc.)
+		
+		
+
+INSERT INTO publisher(pub_id, name, address, city, state) 
+VALUES (5, 'Jardin, Inc.', '55th Avenue', 'Camden', 'NJ');
+
+
+
+INSERT INTO publisher
+	(pub_id, name)
+VALUES
+	(7, 'Healthtext');	
+	
+	
+----
+
+
+
+
+UPDATE Syntax:
+
+	UPDATE table_name
+	    SET column_name1 = expression1,
+		column_name2 = expression2...
+	[ WHERE search_conditions ]
+
+
+UPDATE book
+  SET price = 17.99;
+
+
+UPDATE book
+  SET price = 19.99
+WHERE price = 29.99
+
+
+UPDATE book
+  SET price = 17.99
+WHERE title = "Analyzing the Obsessive";
+
+
+UPDATE book
+  SET price = price * 2,
+      advance = advance + 1000
+WHERE ytd_sales > 10000;
+
+
+
+----
+
+
+DELETE SYNTAX:
+ 
+ 	DELETE FROM table_name
+	  [WHERE search_conditions];
+	  
+	
+DELETE FROM book;
+	
+DELETE FROM book
+WHERE price = 2.99;
+
+	 
+DELETE FROM author 
+WHERE city 'Oakland' AND state = 'CA'
+

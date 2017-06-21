@@ -1,0 +1,119 @@
+Chapter 5 SQL Statements
+
+LESSON:    Many-to-Many Relationships
+
+
+This relationship between a Primary Key and a
+Foreign Key is what is used to connect the data from
+two tables.  The relationship it enforces is called
+a One-to-Many relationship.
+
+As you have seen, there are three publishers listed in
+the publisher table.  For each publisher there are a
+number of books in the book table connected to it
+via the values of the pub_id column that resides in both
+tables.
+
+
+
+
+Conceptually, this is a One-to-Many relationship because
+"one" publisher can publish more than one ("many") books.
+
+It is NOT true (in our database) that a "one" book can
+be published by more than one ("many") publishers.
+
+What kind of relationships would be classified as Many-to-Many?
+
+
+
+
+Let's look at the relationship between author and book.
+
+Can an author write more than one book?
+
+Can a book be written by more than one author?
+
+The answer to both questions is yes.
+
+The real question is:  How do we enforce this relationship
+in the database?
+
+
+
+You might think that you could just carry an author_id
+column in the book table and an ISBN number in the author
+table... but that introduces big problems from a relational
+database standpoint.
+
+Using the above technique, here is an abbreviated data example
+of an author who has written three books.
+
+AuthorID 		ISBN		 SSN       	  	 Lastname  	FirstName
+173    		1-1032-1032-x	 111-22-3333	  Smith		John
+173    		1-1035-1035-x	 111-22-3333	  Smith		John
+173    		1-2106-2106-x	 111-22-3333	  Smith		John
+
+
+
+In this "new" author table, I have to repeat the author's
+AuthorID, SSN, Lastname, Firstname, etc. for every book
+they have written.   That is a lot of data redundancy!
+
+The goal is to repeat as little data as possible.
+
+I will break this up into two separate tables, an author
+table and a bookauthor table.
+
+
+AUTHOR
+----------------
+AuthorID-PK 	SSN       			Lastname  	  	FirstName
+173    		111-22-3333	  	Smith			John
+
+BOOKAUTHOR
+---------------------
+AuthorID-PK 		ISBN-PK
+173    			1-1032-1032-x
+173    			1-1035-1035-x
+173    			1-2106-2106-x
+
+This now allows me to put the author information
+(ssn, lastname, etc.) in just one table.  If I need to
+see how many books the author has written I can join the two
+tables on the author_id column and count the rows.
+
+
+AUTHOR
+----------------
+AuthorID-PK 	SSN       			Lastname  	  	FirstName
+173    		111-22-3333	  	Smith			John
+190    		222-33-4444	  	Jones			Mary
+
+BOOKAUTHOR
+---------------------
+AuthorID-PK-FK 		ISBN-PK-FK
+173    				1-1032-1032-x
+173    				1-1035-1035-x
+190    				1-2106-2106-x
+
+BOOK
+------
+ISBN-PK			Title					Price
+1-1032-1032-x		One Hour Negotiations	29.99
+1-1035-1035-x		Usability Testing		42.95
+1-2106-2106-x		Instilling Courage		17.00
+
+
+So, to take the conceptual many-to-many relationship
+between authors and books you have to invent a brand
+new table.   This is called an "Intersection" table.
+
+For this to work, the Primary Key of the Intersection table
+must be a combination of the Primary Keys from the
+tables you are connecting.
+
+The author table has a Primary Key of author_id
+and the book table has a Primary Key of ISBN.  So
+the Primary Key of the Intersection table must be the
+combination of the Author_id and the ISBN.

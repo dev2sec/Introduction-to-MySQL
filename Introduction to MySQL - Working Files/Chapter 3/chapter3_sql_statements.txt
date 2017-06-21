@@ -1,0 +1,250 @@
+Chapter 3 SQL Statements
+
+
+SELECT *
+FROM book;
+  
+SELECT title, price
+FROM book;
+
+
+SELECT *
+FROM publisher;
+
+SELECT name, city, state
+FROM publisher;
+
+
+----
+
+
+SELECT *
+FROM book 
+WHERE price > 20;
+
+
+SELECT title, price
+FROM book 
+WHERE price > 20;
+
+
+SELECT *
+FROM publisher;
+
+
+SELECT *
+FROM publisher
+WHERE city = 'Cupertino';
+
+
+SELECT name
+FROM publisher
+WHERE city = 'Cupertino';
+
+
+
+------
+
+SELECT title, price
+FROM book;
+
+
+SELECT title, price, price * 1.05
+FROM book;
+  
+  
+You can use the standard mathematical operators:
+  
+  	+  	Addition
+  	-	Subtraction
+  	*	Multiplication
+  	/	Division
+  
+There are more operators, but these will do for now.
+  
+Note: You can use ( )'s the same way you do in math.
+e.g.  (7 + 5) * 8
+
+
+
+SELECT title, price * ytd_sales
+FROM book;
+
+
+SELECT title, price * ytd_sales "Revenue"
+FROM book;
+
+
+SELECT 'Publisher: ', name, ' is based in ', city, state
+FROM publisher;
+
+
+
+-----
+
+
+
+SELECT title, price
+FROM book
+WHERE price > 20
+ORDER BY title;
+
+
+SELECT title, price
+FROM book
+WHERE price > 20
+ORDER BY title DESC;
+
+
+SELECT type, price
+FROM book
+ORDER BY type, price;
+
+
+SELECT type, price
+FROM book
+ORDER BY 1, 2;
+
+
+
+------
+
+
+There are multiple operators that can be used for
+comparison:
+
+  =	equality
+  >	greater than
+  <	less than
+  >=	greater than or equal
+  <=	less than or equal
+  <>	not equal
+  !=	not equal
+
+
+
+SELECT lastname, firstname, state
+FROM author
+WHERE state != 'CA'
+ORDER BY lastname, firstname;
+
+
+SELECT title, pubdate
+FROM book
+WHERE pubdate = '2012-06-15'
+ORDER BY title;
+
+
+SELECT title, price
+FROM book
+WHERE price >= 17
+ORDER BY title;
+
+
+-----
+
+
+SELECT lastname, firstname, city, state
+FROM author
+WHERE lastname = 'Hunter' AND firstname = 'Cindy';
+
+
+
+SELECT lastname, firstname, city, state
+FROM author
+WHERE state = 'CA' OR state = 'UT';
+
+
+
+SELECT lastname, firstname, city, state
+FROM author
+WHERE NOT (state = 'CA' OR state = 'UT');
+
+
+SELECT lastname, firstname, city, state
+FROM author
+WHERE NOT state = 'CA'
+
+
+
+WARNING!
+
+Do not mix NOT's and OR's in the following manner...
+
+SELECT lastname, firstname, city, state
+FROM author
+WHERE NOT state = 'CA' OR NOT state = 'UT';
+
+
+-----
+
+
+
+SELECT title
+FROM book
+WHERE advance IS NULL;
+
+
+SELECT title
+FROM book
+WHERE advance IS NOT NULL;
+
+
+
+NEVER do this...
+
+    SELECT title, advance
+    FROM book
+    WHERE advance = NULL;
+
+or this...
+
+    SELECT title, advance
+    FROM book
+    WHERE advance = 'NULL';
+
+A NULL is never equal to any other value.  Use
+the IS NULL or IS NOT NULL instead.
+
+
+-----
+
+
+
+You know that a Primary Key is a column, or combination
+of columns, that is used to ensure the uniqueness of a
+row in a table.
+
+A Foreign Key is a column, or combination of columns,
+in one table that refers back to the Primary Key
+of another table.
+
+This relationship between a Primary Key and a Foreign Key
+is what is used to connect the data from two tables.
+
+
+-----
+
+
+SELECT name, title
+FROM publisher JOIN book USING (pub_id)
+ORDER BY 1, 2;
+
+
+SELECT name, lastname, firstname, city
+FROM publisher JOIN author USING (city);
+
+
+SELECT name, title
+FROM publisher JOIN book USING (pub_id)
+WHERE price > 20
+ORDER BY 1, 2;
+
+
+SELECT name, title
+FROM publisher p JOIN book b
+ON (p.pub_id = b.pub_id)
+WHERE price > 20
+ORDER BY 1, 2;
+
+

@@ -1,0 +1,98 @@
+Chapter 6 SQL Statements
+
+
+Instead of...
+
+	SELECT name, title
+	FROM publisher JOIN book USING(pub_id)
+
+... you had to do ....
+
+	SELECT name, title
+	FROM publisher p, book b
+	WHERE p.pub_id = b.pub_id;
+
+	
+	
+SELECT name, title, type, price
+FROM publisher p, book b
+WHERE p.pub_id = b.pub_id
+AND type = 'computer'
+AND price > 20;
+
+
+SELECT  title, firstname, lastname, city, state
+FROM  book b, bookauthor ba, author a
+WHERE b.isbn = ba.isbn
+AND ba.author_id = a.author_id
+AND city = 'Oakland'
+AND state = 'CA'
+
+
+----
+
+
+SELECT name
+FROM publisher
+WHERE pub_id IN
+  (SELECT DISTINCT pub_id
+   FROM book)
+     
+   
+SELECT name
+FROM publisher
+WHERE pub_id = ANY
+  (SELECT DISTINCT pub_id
+   FROM book)
+   
+   
+SELECT name
+FROM publisher
+WHERE pub_id > ANY
+  (SELECT DISTINCT pub_id
+   FROM book)
+   
+   
+SELECT name
+FROM publisher
+WHERE pub_id > ALL
+  (SELECT DISTINCT pub_id
+   FROM book)
+  
+  
+  ----
+  
+  
+   
+
+EXISTS Correlated Subquery
+
+	•	EXISTS tests for the presence or absence of the "empty set" of rows.
+
+	•	If Inner query returns at least one row…
+
+		–	EXISTS will succeed
+
+		–	NOT EXISTS will fail
+
+	•	If Inner query returns no row…
+
+		–	EXISTS will fail
+
+		–	NOT EXISTS will succeed
+		
+		
+
+		
+		
+SELECT DISTINCT name
+FROM publisher p
+WHERE EXISTS
+(SELECT *
+  FROM book
+  WHERE pub_id = p.pub_id
+  AND type = 'business');
+			  
+			  
+			  
+		

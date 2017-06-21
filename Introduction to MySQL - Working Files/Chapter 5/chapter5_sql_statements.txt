@@ -1,0 +1,374 @@
+Chapter 5 SQL Statements
+
+
+SELECT title, lastname, firstname
+FROM book
+	JOIN bookauthor USING (ISBN)
+	JOIN author USING(author_id)
+ORDER BY 1, 2, 3;
+
+
+SELECT title, lastname, firstname, author_order, royaltyshare
+FROM book
+	JOIN bookauthor USING (ISBN)
+	JOIN author USING(author_id)
+ORDER BY 1, 2, 3;
+
+
+SELECT name,  title, lastname, firstname
+FROM publisher
+	JOIN book USING(pub_id)
+	JOIN bookauthor USING (ISBN)
+	JOIN author USING(author_id)
+WHERE name = 'All Techo Books'
+ORDER BY 1, 2, 3, 4;
+
+
+----
+
+SELECT title, lastname, firstname
+FROM book b
+	JOIN bookauthor ba ON (b.isbn = ba.isbn)
+	JOIN author a ON (ba.author_id = a.author_id)
+ORDER BY 1, 2, 3;
+
+
+SELECT lastname, firstname, title, a.city, a.state
+FROM author a
+JOIN publisher p
+	ON (a.city = p.city AND a.state = p.state )
+ORDER BY 1, 2, 3;
+
+----
+
+
+
+
+SELECT state, lastname, firstname
+FROM author
+ORDER BY 1, 2 ,3;
+
+
+SELECT state
+FROM author
+ORDER BY 1;
+
+
+SELECT DISTINCT state
+FROM author
+ORDER BY 1;
+
+
+SELECT COUNT(DISTINCT state)
+FROM author
+ORDER BY 1;
+
+
+SELECT DISTINCT price
+FROM book
+ORDER BY 1;
+
+
+SELECT DISTINCT price, advance
+FROM book
+ORDER  BY 1, 2;
+
+
+
+----
+
+
+SELECT lastname, firstname
+FROM author
+WHERE lastname LIKE 'S%'
+ORDER BY 1, 2;
+
+	
+
+The % symbol, when used in conjunction with the LIKE
+operator, means to consider any number of characters
+to be a match.
+
+When I searched for all authors whose last name
+started with 'S', the WHERE lastname LIKE 'S%' meant...
+
+   "Match all last names that start with 'S' and have
+    any number of characters after the 'S' "
+
+NOTE:  The % behaves something like an '*' when you
+are looking for filename matches in Windows Explorer.
+
+
+
+SELECT lastname, firstname
+FROM author
+WHERE lastname LIKE '%s'
+ORDER BY 1, 2;
+
+
+
+SELECT lastname, firstname
+FROM author
+WHERE lastname LIKE '%s%'
+ORDER BY 1, 2;
+
+
+SELECT lastname, firstname, phone
+FROM author
+WHERE phone LIKE '%836%'
+ORDER BY 1, 2, 3;
+
+	
+	
+To get SQL to look in the exact place where
+a prefix is, you can use the '_' instead of
+the '%' wildcard character.
+
+The '_' means return all characters in the
+exact position in the text where the
+'_' is placed.
+
+Example, if I wanted to match for all three
+letter words that started with 'c' and ended
+with 't', I would specify 'c_t' in the WHERE
+clause with the LIKE operator.
+
+This would return words like: cat, cot, cut, etc.
+
+
+
+SELECT lastname, firstname, phone
+FROM author
+WHERE phone LIKE '____836%'
+ORDER BY 1, 2, 3;
+
+
+
+----
+
+SELECT lastname, firstname, state
+FROM author
+WHERE state = 'IL' OR state = 'UT' OR state = 'MI';
+
+
+SELECT lastname, firstname, state
+FROM author
+WHERE state IN ('IL', 'UT', 'MI')
+ORDER BY 1, 2, 3;
+
+----
+
+
+
+
+SELECT state, lastname, firstname
+FROM author
+WHERE state IN ('CA', 'NY', 'OR')
+ORDER BY 1 DESC, 2, 3;
+
+
+SELECT state, lastname, firstname
+FROM author
+WHERE state IN
+	(SELECT DISTINCT state FROM publisher)
+ORDER BY 1 DESC, 2, 3;
+
+
+This would be a mistake...
+
+SELECT state, lastname, firstname
+FROM author
+WHERE city IN
+	(SELECT DISTINCT state FROM publisher)
+ORDER BY 1 DESC, 2, 3;
+
+
+This would be a mistake...
+
+SELECT state, lastname, firstname
+FROM author
+WHERE state IN
+	(SELECT city, state FROM publisher)
+ORDER BY 1 DESC, 2, 3;
+
+
+
+
+----
+
+
+SELECT lastname, firstname, 'wrote more than one book'
+FROM author
+WHERE author_id IN
+  (SELECT DISTINCT author_id
+   FROM bookauthor
+   GROUP BY author_id
+   HAVING count(*) > 1)
+ORDER BY 1, 2;
+
+
+
+The way this statement is processed is the inner query runs
+first...
+
+	SELECT DISTINCT author_id
+	FROM bookauthor
+	GROUP BY author_id
+	HAVING count(*) > 1
+	
+... and it returns the following author ids: 336, 390, 609,
+851, 1022, and 1121 to the IN list.
+
+
+So the original statement is now reduced to ...
+
+	SELECT lastname, firstname, 'wrote more than one book'
+	FROM author
+	WHERE author_id IN
+	  (336, 390, 609, 851, 1022, 1121)
+	ORDER BY 1, 2;
+	
+	
+With a subquery you can get results from a table
+using information from that same table...
+
+	SELECT title, price
+	FROM book
+	WHERE price IN
+	  (SELECT DISTINCT price
+	   FROM book
+	   WHERE title LIKE 'How%')
+	ORDER BY 1, 2;
+	
+	
+You can nest subquery statements.  For example, if I
+want to see which authors sell books that cost 12.99...
+
+SELECT lastname, firstname, 'sell books at 12.99'
+FROM author
+WHERE author_id IN
+  (SELECT author_id
+   FROM bookauthor
+   WHERE isbn IN
+     (SELECT isbn
+      FROM book
+      WHERE price = 12.99))
+ORDER BY 1, 2;
+
+
+
+----
+
+
+SELECT title, price
+FROM book
+WHERE price >
+  (SELECT AVG(price)
+   FROM book)
+ORDER BY 1;
+
+
+SELECT title, ytd_sales, price
+FROM book
+WHERE ytd_sales >
+  (SELECT SUM(ytd_sales) - 30000
+   FROM book
+   WHERE price < 20)
+ORDER BY 1, 2, 3;
+
+
+
+----
+
+
+
+Basic CREATE VIEW Syntax:
+
+
+CREATE [OR REPLACE] VIEW
+	viewname  (column_name_1, column_name_2, ...)
+AS
+	select_statement;
+
+
+
+CREATE OR REPLACE VIEW editor_info
+AS
+	SELECT lastname, firstname, phone, editor_position
+	FROM editor;
+
+SELECT *
+FROM editor_info;
+
+
+
+CREATE OR REPLACE VIEW books_and_authors
+AS
+	SELECT title, lastname, firstname
+	FROM book
+	  JOIN bookauthor USING(isbn)
+	  JOIN author USING(author_id);
+
+SELECT *
+FROM books_and_authors;
+
+
+
+CREATE OR REPLACE VIEW books_and_authors
+(book, lastn, firstn)
+AS
+	SELECT title, lastname, firstname
+	FROM book
+	JOIN bookauthor USING(isbn)
+	JOIN author USING(author_id);
+
+SELECT book, lastn, firstn
+FROM books_and_authors
+ORDER BY book, lastn, firstn;
+
+
+NOTE:  Do NOT include an ORDER BY in the CREATE
+	VIEW statement!
+			 
+			 
+
+DROP Views
+
+	DROP VIEW books_and_authors;
+	
+	
+----
+
+
+SELECT lastname, firstname
+	FROM author
+UNION
+SELECT lastname, firstname
+	FROM editor
+ORDER BY 1, 2;
+
+
+NOTE:  Use only one ORDER BY
+
+
+SELECT lastname, firstname
+	FROM author
+UNION ALL
+SELECT lastname, firstname
+	FROM editor
+ORDER BY 1, 2;
+
+
+SELECT 'author', lastname, firstname, null
+	FROM author
+UNION
+SELECT 'editor', lastname, firstname, editor_position
+	FROM editor
+ORDER BY 1, 2, 3;				
+
+							SELECT 'author', lastname, firstname
+								FROM author
+							UNION
+							SELECT 'editor', lastname, firstname
+								FROM editor
+								ORDER BY 1, 2, 3;

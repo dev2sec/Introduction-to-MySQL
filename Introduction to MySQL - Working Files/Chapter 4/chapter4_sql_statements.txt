@@ -1,0 +1,177 @@
+Chapter 4 SQL Statements
+
+
+SQL has six standard summary (i.e. aggregate) functions:
+
+  SUM(column_name)		- Totals the values in specified column
+  						  for all rows in the Result Set
+
+  AVG(column_name)		- Averages the values in specified column
+  						  for all rows in the Result Set
+
+  MIN(column_name)		- Returns the minimum value found in the
+                          			  column for all rows in the Result Set
+
+  MAX(column_name)		- Returns the maximum value found in the
+                          			  column for all rows in the Result Set
+
+  COUNT(column_name)		- Returns a count of all rows that have a
+  						  non-null value in the column-name
+
+  COUNT(*)				- Returns a count of all rows in
+  						  the Result Set					  
+  						  
+
+SELECT SUM(advance)
+FROM book;
+
+
+SELECT AVG(advance)
+FROM book;
+
+
+WARNING:  You can NOT mix detailed row results and aggregate functions
+in a single SELECT statement!
+
+This will NOT work:
+
+SELECT title, avg(price)
+FROM book;
+
+Unfortunately, in MySQL, it will run... it justs brings back
+inaccurate results!
+
+
+
+SELECT MIN(advance), MAX(advance)
+FROM book;
+
+SELECT MIN(lastname), MAX(lastname)
+FROM author;
+
+SELECT MIN(pubdate), MAX(pubdate)
+FROM book;
+
+
+
+SELECT COUNT(advance)
+FROM book;
+
+SELECT COUNT(*)
+FROM book;
+
+
+
+
+SELECT LOWER(city), UPPER(city)
+FROM author;
+
+SELECT *
+FROM author
+WHERE lastname LIKE 'd%';
+
+
+SELECT *
+FROM author
+WHERE binary lastname LIKE 'd%';
+
+
+SELECT phone, SUBSTR(phone, 1, 3)
+FROM author;
+
+
+
+SELECT CONCAT(city, ', ', state)
+FROM author;
+
+
+https://dev.mysql.com/doc/refman/5.5/en/string-functions.html
+
+
+
+SELECT title, price, ROUND(price, 0)
+FROM book;
+
+
+SELECT title, MOD(12,5)
+FROM book;
+
+https://dev.mysql.com/doc/refman/5.5/en/numeric-functions.html
+
+
+SELECT title, pubdate, CURDATE()
+FROM book
+
+
+UPDATE book
+SET pubdate = STR_TO_DATE ( '01/22/1956', '%m/%d/%Y' )
+WHERE isbn = '1-8888-8888-x';
+
+
+SELECT *
+FROM BOOK
+WHERE isbn = '1-8888-8888-x';
+
+
+
+SELECT title, pubdate, DATE_FORMAT(pubdate, '%M %e, %Y')
+FROM book;
+
+
+https://dev.mysql.com/doc/refman/5.5/en/date-and-time-functions.html
+
+
+
+
+SELECT SUM(ytd_sales)
+FROM book;
+
+SELECT type, SUM(ytd_sales)
+FROM book;
+
+
+SELECT name, SUM(ytd_sales)
+FROM book JOIN publisher USING (pub_id)
+GROUP BY name
+ORDER BY 1;
+
+SELECT type, price, AVG(price)
+FROM book
+GROUP BY type
+ORDER BY 1, 2;
+
+
+SELECT type, AVG(price)
+FROM book
+WHERE type IS NOT NULL
+GROUP BY type
+ORDER BY 1, 2;
+
+
+
+
+SELECT type, AVG(price)
+FROM book
+GROUP BY type
+ORDER BY 1, 2;
+
+
+
+SELECT type, AVG(price)
+FROM book
+GROUP BY type
+HAVING AVG(price) > 25
+ORDER BY 1, 2;
+
+
+
+Bad Statement:
+
+SELECT type, AVG(price)
+FROM book
+WHERE AVG(price) > 25
+GROUP BY type
+ORDER BY 1, 2;
+
+  
+
